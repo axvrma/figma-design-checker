@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Figma Design Checker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Figma Design Checker</h1>
+      <p class="subtitle">Compare Figma designs with your app</p>
+    </header>
+
+    <section class="section">
+      <h2>1. Select Tabs</h2>
+      
+      <div class="form-group">
+        <label for="figma-tab">Figma Tab</label>
+        <select id="figma-tab">
+          <option value="">Select Figma tab...</option>
+        </select>
+        <span class="status" id="figma-status"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="app-tab">App Tab</label>
+        <select id="app-tab">
+          <option value="">Select your app tab...</option>
+        </select>
+        <span class="status" id="app-status"></span>
+      </div>
+
+      <button id="refresh-tabs" class="btn btn-secondary btn-small">
+        ↻ Refresh Tabs
+      </button>
+    </section>
+
+    <section class="section">
+      <h2>2. Capture Specs</h2>
+      
+      <div class="info-box">
+        <strong>Note:</strong> The popup will close when switching tabs. Your progress is saved automatically - just reopen the extension to continue.
+      </div>
+      
+      <div class="capture-row">
+        <div class="capture-item">
+          <button id="capture-figma" class="btn btn-primary" disabled>
+            Capture Figma Specs
+          </button>
+          <div class="capture-status" id="figma-capture-status">
+            Not captured
+          </div>
+          <div class="capture-hint">Select element in Figma first, then click</div>
+        </div>
+        
+        <div class="capture-item">
+          <button id="select-element" class="btn btn-primary" disabled>
+            Select App Element
+          </button>
+          <div class="capture-status" id="app-capture-status">
+            Not captured
+          </div>
+          <div class="capture-hint">Will switch to app tab for selection</div>
+        </div>
+      </div>
+
+      <div class="help-text" id="selection-help" style="display: none;">
+        <strong>Selection mode active!</strong> Click on an element in your app tab, or press Esc to cancel.
+        <button id="cancel-selection" class="btn btn-secondary btn-small" style="margin-left: 8px;">Cancel</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>3. Compare & Report</h2>
+      
+      <button id="compare" class="btn btn-success btn-large" disabled>
+        Compare Designs
+      </button>
+    </section>
+
+    <section class="section results-section" id="results-section" style="display: none;">
+      <h2>Results</h2>
+      
+      <div class="summary" id="summary"></div>
+      
+      <div class="discrepancies" id="discrepancies"></div>
+      
+      <div class="actions">
+        <button id="copy-report" class="btn btn-primary">
+          Copy Report to Clipboard
+        </button>
+        <button id="clear-results" class="btn btn-secondary">
+          Clear
+        </button>
+      </div>
+    </section>
+
+    <section class="section manual-section">
+      <details>
+        <summary>Manual Input (Fallback)</summary>
+        <div class="manual-content">
+          <p class="help-text">If automatic extraction doesn't work, paste values manually:</p>
+          
+          <div class="form-group">
+            <label for="manual-figma">Figma Specs (JSON)</label>
+            <textarea id="manual-figma" placeholder='{"padding": "16px", "fontSize": "14px", "color": "#333"}'></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="manual-app">App Styles (JSON)</label>
+            <textarea id="manual-app" placeholder='{"padding": "12px", "fontSize": "14px", "color": "#666"}'></textarea>
+          </div>
+          
+          <button id="manual-compare" class="btn btn-secondary">
+            Compare Manual Input
+          </button>
+        </div>
+      </details>
+    </section>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="../lib/comparator.js"></script>
+  <script src="../lib/report-generator.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

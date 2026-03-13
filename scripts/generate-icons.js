@@ -7,10 +7,14 @@ const sizes = [16, 32, 48, 128];
 function drawIcon(ctx, size) {
   const scale = size / 128;
   
-  // Background - rounded rectangle
-  ctx.fillStyle = '#0066FF';
+  // Background - rounded rectangle with indigo gradient
+  const gradient = ctx.createLinearGradient(0, 0, size, size);
+  gradient.addColorStop(0, '#6366F1');
+  gradient.addColorStop(1, '#4F46E5');
+  
+  ctx.fillStyle = gradient;
   ctx.beginPath();
-  const radius = 16 * scale;
+  const radius = 28 * scale;
   ctx.moveTo(radius, 0);
   ctx.lineTo(size - radius, 0);
   ctx.quadraticCurveTo(size, 0, size, radius);
@@ -24,23 +28,28 @@ function drawIcon(ctx, size) {
   ctx.fill();
   
   // Grid pattern (representing design comparison)
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
   
-  // Top-left square
-  ctx.fillRect(24 * scale, 28 * scale, 28 * scale, 28 * scale);
+  // Top-left square with rounded corners
+  roundRect(ctx, 24 * scale, 28 * scale, 26 * scale, 26 * scale, 6 * scale);
+  ctx.fill();
   
   // Bottom-left square
-  ctx.fillRect(24 * scale, 60 * scale, 28 * scale, 28 * scale);
+  roundRect(ctx, 24 * scale, 58 * scale, 26 * scale, 26 * scale, 6 * scale);
+  ctx.fill();
   
   // Bottom-right square
-  ctx.fillRect(56 * scale, 60 * scale, 28 * scale, 28 * scale);
+  roundRect(ctx, 54 * scale, 58 * scale, 26 * scale, 26 * scale, 6 * scale);
+  ctx.fill();
   
   // Top-right square
-  ctx.fillRect(76 * scale, 28 * scale, 28 * scale, 28 * scale);
+  roundRect(ctx, 78 * scale, 28 * scale, 26 * scale, 26 * scale, 6 * scale);
+  ctx.fill();
   
-  // Center square (green - represents match/check)
-  ctx.fillStyle = '#22C55E';
-  ctx.fillRect(56 * scale, 28 * scale, 28 * scale, 28 * scale);
+  // Center square (success green - represents match/check)
+  ctx.fillStyle = '#34D399';
+  roundRect(ctx, 54 * scale, 28 * scale, 26 * scale, 26 * scale, 6 * scale);
+  ctx.fill();
   
   // Checkmark circle background
   ctx.fillStyle = '#FFFFFF';
@@ -49,7 +58,7 @@ function drawIcon(ctx, size) {
   ctx.fill();
   
   // Checkmark
-  ctx.strokeStyle = '#22C55E';
+  ctx.strokeStyle = '#34D399';
   ctx.lineWidth = Math.max(2, 4 * scale);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -58,6 +67,20 @@ function drawIcon(ctx, size) {
   ctx.lineTo(93 * scale, 103 * scale);
   ctx.lineTo(107 * scale, 89 * scale);
   ctx.stroke();
+}
+
+function roundRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
 }
 
 const iconsDir = path.join(__dirname, '..', 'icons');

@@ -3,124 +3,182 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Figma Design Checker</title>
+  <title>Design Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600&family=Google+Sans+Text:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Product+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="container">
+  <div class="app">
+    <!-- Header -->
     <header class="header">
-      <h1>Figma Design Checker</h1>
-      <p class="subtitle">Compare Figma designs with your app</p>
+      <div class="header__brand">
+        <div class="header__icon">
+          <span class="material-symbols-rounded">compare</span>
+        </div>
+        <div class="header__text">
+          <h1 class="header__title">Design Checker</h1>
+          <p class="header__subtitle">2 sources • Ready</p>
+        </div>
+      </div>
+      <div class="header__actions">
+        <button id="refresh-tabs" class="icon-btn" title="Refresh tabs">
+          <span class="material-symbols-rounded">refresh</span>
+        </button>
+      </div>
     </header>
 
-    <section class="section">
-      <h2>1. Select Tabs</h2>
-      
-      <div class="form-group">
-        <label for="figma-tab">Figma Tab</label>
-        <select id="figma-tab">
-          <option value="">Select Figma tab...</option>
-        </select>
-        <span class="status" id="figma-status"></span>
-      </div>
-
-      <div class="form-group">
-        <label for="app-tab">App Tab</label>
-        <select id="app-tab">
-          <option value="">Select your app tab...</option>
-        </select>
-        <span class="status" id="app-status"></span>
-      </div>
-
-      <button id="refresh-tabs" class="btn btn-secondary btn-small">
-        ↻ Refresh Tabs
-      </button>
-    </section>
-
-    <section class="section">
-      <h2>2. Capture Specs</h2>
-      
-      <div class="info-box">
-        <strong>Note:</strong> The popup will close when switching tabs. Your progress is saved automatically - just reopen the extension to continue.
-      </div>
-      
-      <div class="capture-row">
-        <div class="capture-item">
-          <button id="capture-figma" class="btn btn-primary" disabled>
-            Capture Figma Specs
-          </button>
-          <div class="capture-status" id="figma-capture-status">
-            Not captured
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Source Cards Grid -->
+      <div class="sources-grid">
+        <!-- Figma Source Card -->
+        <div class="source-card" id="figma-card">
+          <div class="source-card__header">
+            <div class="source-card__drag">
+              <span class="material-symbols-rounded">drag_indicator</span>
+            </div>
+            <span class="source-card__name">Figma Design</span>
+            <div class="source-card__status" id="figma-badge">
+              <span class="status-dot"></span>
+              <span class="status-text">Not Ready</span>
+            </div>
           </div>
-          <div class="capture-hint">Select element in Figma first, then click</div>
+          
+          <div class="source-card__content">
+            <div class="source-card__select">
+              <select id="figma-tab" class="select-field">
+                <option value="">Select Figma tab...</option>
+              </select>
+            </div>
+            <p class="source-card__path" id="figma-status">
+              <span class="material-symbols-rounded">link</span>
+              <span>No tab selected</span>
+            </p>
+          </div>
+
+          <div class="source-card__footer">
+            <button class="expand-btn">
+              <span class="material-symbols-rounded">expand_more</span>
+              <span>Show Details</span>
+            </button>
+            <div class="source-card__actions">
+              <button id="capture-figma" class="action-btn action-btn--capture" disabled>
+                <span class="material-symbols-rounded">photo_camera</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- App Source Card -->
+        <div class="source-card" id="app-card">
+          <div class="source-card__header">
+            <div class="source-card__drag">
+              <span class="material-symbols-rounded">drag_indicator</span>
+            </div>
+            <span class="source-card__name">App Element</span>
+            <div class="source-card__status" id="app-badge">
+              <span class="status-dot"></span>
+              <span class="status-text">Not Ready</span>
+            </div>
+          </div>
+          
+          <div class="source-card__content">
+            <div class="source-card__select">
+              <select id="app-tab" class="select-field">
+                <option value="">Select app tab...</option>
+              </select>
+            </div>
+            <p class="source-card__path" id="app-status">
+              <span class="material-symbols-rounded">link</span>
+              <span>No tab selected</span>
+            </p>
+          </div>
+
+          <div class="source-card__footer">
+            <button class="expand-btn">
+              <span class="material-symbols-rounded">expand_more</span>
+              <span>Show Details</span>
+            </button>
+            <div class="source-card__actions">
+              <button id="select-element" class="action-btn action-btn--select" disabled>
+                <span class="material-symbols-rounded">ads_click</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selection Help Banner -->
+      <div class="alert-banner" id="selection-help" style="display: none;">
+        <span class="material-symbols-rounded alert-banner__icon">touch_app</span>
+        <div class="alert-banner__content">
+          <strong>Selection Mode</strong>
+          <span>Click an element in your app tab</span>
+        </div>
+        <button id="cancel-selection" class="alert-banner__action">Cancel</button>
+      </div>
+
+      <!-- Compare Section -->
+      <div class="compare-section">
+        <button id="compare" class="compare-btn" disabled>
+          <span class="material-symbols-rounded">compare_arrows</span>
+          <span>Compare Designs</span>
+        </button>
+      </div>
+
+      <!-- Results Section -->
+      <div class="results-section" id="results-section" style="display: none;">
+        <div class="results-header">
+          <span class="material-symbols-rounded">analytics</span>
+          <span class="results-title">Comparison Results</span>
+          <div class="results-actions">
+            <button id="copy-report" class="icon-btn icon-btn--filled" title="Copy report">
+              <span class="material-symbols-rounded">content_copy</span>
+            </button>
+            <button id="clear-results" class="icon-btn" title="Clear results">
+              <span class="material-symbols-rounded">delete</span>
+            </button>
+          </div>
         </div>
         
-        <div class="capture-item">
-          <button id="select-element" class="btn btn-primary" disabled>
-            Select App Element
-          </button>
-          <div class="capture-status" id="app-capture-status">
-            Not captured
-          </div>
-          <div class="capture-hint">Will switch to app tab for selection</div>
-        </div>
+        <div class="results-summary" id="summary"></div>
+        
+        <div class="results-list" id="discrepancies"></div>
       </div>
 
-      <div class="help-text" id="selection-help" style="display: none;">
-        <strong>Selection mode active!</strong> Click on an element in your app tab, or press Esc to cancel.
-        <button id="cancel-selection" class="btn btn-secondary btn-small" style="margin-left: 8px;">Cancel</button>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2>3. Compare & Report</h2>
-      
-      <button id="compare" class="btn btn-success btn-large" disabled>
-        Compare Designs
-      </button>
-    </section>
-
-    <section class="section results-section" id="results-section" style="display: none;">
-      <h2>Results</h2>
-      
-      <div class="summary" id="summary"></div>
-      
-      <div class="discrepancies" id="discrepancies"></div>
-      
-      <div class="actions">
-        <button id="copy-report" class="btn btn-primary">
-          Copy Report to Clipboard
-        </button>
-        <button id="clear-results" class="btn btn-secondary">
-          Clear
-        </button>
-      </div>
-    </section>
-
-    <section class="section manual-section">
-      <details>
-        <summary>Manual Input (Fallback)</summary>
-        <div class="manual-content">
-          <p class="help-text">If automatic extraction doesn't work, paste values manually:</p>
-          
-          <div class="form-group">
-            <label for="manual-figma">Figma Specs (JSON)</label>
-            <textarea id="manual-figma" placeholder='{"padding": "16px", "fontSize": "14px", "color": "#333"}'></textarea>
+      <!-- Manual Input Section -->
+      <details class="manual-section">
+        <summary class="manual-section__header">
+          <span class="material-symbols-rounded">edit_note</span>
+          <span>Manual Input</span>
+          <span class="material-symbols-rounded manual-section__chevron">expand_more</span>
+        </summary>
+        <div class="manual-section__content">
+          <div class="input-group">
+            <label class="input-label">Figma Specs (JSON)</label>
+            <textarea id="manual-figma" class="textarea-field" rows="2" placeholder='{"padding": "16px", "fontSize": "14px"}'></textarea>
           </div>
-          
-          <div class="form-group">
-            <label for="manual-app">App Styles (JSON)</label>
-            <textarea id="manual-app" placeholder='{"padding": "12px", "fontSize": "14px", "color": "#666"}'></textarea>
+          <div class="input-group">
+            <label class="input-label">App Styles (JSON)</label>
+            <textarea id="manual-app" class="textarea-field" rows="2" placeholder='{"padding": "12px", "fontSize": "14px"}'></textarea>
           </div>
-          
-          <button id="manual-compare" class="btn btn-secondary">
-            Compare Manual Input
+          <button id="manual-compare" class="secondary-btn">
+            <span class="material-symbols-rounded">compare</span>
+            <span>Compare</span>
           </button>
         </div>
       </details>
-    </section>
+    </main>
 
-    <div class="toast" id="toast"></div>
+    <!-- Toast -->
+    <div class="toast" id="toast">
+      <span class="material-symbols-rounded toast__icon"></span>
+      <span class="toast__text"></span>
+    </div>
   </div>
 
   <script src="../lib/comparator.js"></script>

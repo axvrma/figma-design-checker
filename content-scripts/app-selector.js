@@ -18,11 +18,12 @@
     overlay.style.cssText = `
       position: fixed;
       pointer-events: none;
-      border: 2px solid #0066FF;
-      background: rgba(0, 102, 255, 0.1);
+      border: 3px solid #5856D6;
+      background: rgba(88, 86, 214, 0.08);
       z-index: 2147483646;
-      transition: all 0.1s ease;
+      transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
       display: none;
+      border-radius: 16px;
     `;
     document.body.appendChild(overlay);
 
@@ -30,18 +31,21 @@
     tooltip.id = '__figma-design-checker-tooltip';
     tooltip.style.cssText = `
       position: fixed;
-      background: #1a1a1a;
-      color: #fff;
-      padding: 6px 10px;
-      border-radius: 4px;
+      background: #322F35;
+      color: #F5EFF7;
+      padding: 10px 16px;
+      border-radius: 100px;
       font-size: 12px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-weight: 500;
+      line-height: 16px;
+      letter-spacing: 0.4px;
+      font-family: 'Roboto', system-ui, sans-serif;
       z-index: 2147483647;
       pointer-events: none;
       max-width: 300px;
       word-break: break-all;
       display: none;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3), 0 4px 8px 3px rgba(0,0,0,0.15);
     `;
     document.body.appendChild(tooltip);
 
@@ -49,28 +53,40 @@
     instructionBanner.id = '__figma-design-checker-banner';
     instructionBanner.style.cssText = `
       position: fixed;
-      top: 0;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(0, 102, 255, 0.95);
-      color: #fff;
-      padding: 10px 20px;
-      font-size: 13px;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #5856D6;
+      color: #FFFFFF;
+      padding: 12px 28px;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0.1px;
+      font-family: 'Roboto', system-ui, sans-serif;
       z-index: 2147483647;
       text-align: center;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
-      border-radius: 0 0 8px 8px;
-      transition: top 0.2s ease, bottom 0.2s ease, border-radius 0.2s ease;
+      box-shadow: 0 2px 6px 2px rgba(88, 86, 214, 0.3), 0 1px 2px rgba(0,0,0,0.3);
+      border-radius: 100px;
+      transition: top 0.3s cubic-bezier(0.2, 0, 0, 1), bottom 0.3s cubic-bezier(0.2, 0, 0, 1);
       pointer-events: none;
       max-width: 90%;
-      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 16px;
     `;
     instructionBanner.innerHTML = `
-      <span style="opacity: 0.9;">Click element to capture</span>
-      <span style="margin: 0 8px; opacity: 0.5;">|</span>
-      <kbd style="background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 3px; font-size: 11px;">Esc</kbd>
-      <span style="opacity: 0.7; margin-left: 4px;">to cancel</span>
+      <span style="display: flex; align-items: center; gap: 8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="opacity: 0.9;">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+        </svg>
+        Click element to capture
+      </span>
+      <span style="opacity: 0.4;">|</span>
+      <span style="display: flex; align-items: center; gap: 6px; opacity: 0.9;">
+        <kbd style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 100px; font-size: 11px; font-family: 'Roboto Mono', monospace; font-weight: 400;">Esc</kbd>
+        to cancel
+      </span>
     `;
     document.body.appendChild(instructionBanner);
   }
@@ -83,13 +99,11 @@
     if (bannerPosition === 'top' && mouseY < PROXIMITY_THRESHOLD) {
       bannerPosition = 'bottom';
       instructionBanner.style.top = 'auto';
-      instructionBanner.style.bottom = '0';
-      instructionBanner.style.borderRadius = '8px 8px 0 0';
+      instructionBanner.style.bottom = '12px';
     } else if (bannerPosition === 'bottom' && mouseY > windowHeight - PROXIMITY_THRESHOLD) {
       bannerPosition = 'top';
       instructionBanner.style.bottom = 'auto';
-      instructionBanner.style.top = '0';
-      instructionBanner.style.borderRadius = '0 0 8px 8px';
+      instructionBanner.style.top = '12px';
     }
   }
 

@@ -26,12 +26,14 @@ class FigmaDesignChecker {
       appTab: document.getElementById('app-tab'),
       figmaStatus: document.getElementById('figma-status'),
       appStatus: document.getElementById('app-status'),
+      figmaBadge: document.getElementById('figma-badge'),
+      appBadge: document.getElementById('app-badge'),
+      figmaCard: document.getElementById('figma-card'),
+      appCard: document.getElementById('app-card'),
       refreshTabs: document.getElementById('refresh-tabs'),
       captureFigma: document.getElementById('capture-figma'),
       selectElement: document.getElementById('select-element'),
       cancelSelection: document.getElementById('cancel-selection'),
-      figmaCaptureStatus: document.getElementById('figma-capture-status'),
-      appCaptureStatus: document.getElementById('app-capture-status'),
       selectionHelp: document.getElementById('selection-help'),
       compare: document.getElementById('compare'),
       resultsSection: document.getElementById('results-section'),
@@ -120,11 +122,11 @@ class FigmaDesignChecker {
 
   updateUIFromState() {
     if (this.figmaSpecs) {
-      this.updateCaptureStatus('figma', 'Captured!', true);
+      this.updateCardStatus('figma', 'Captured', true);
     }
     
     if (this.appStyles) {
-      this.updateCaptureStatus('app', 'Captured!', true);
+      this.updateCardStatus('app', 'Captured', true);
     }
     
     if (this.lastReport) {
@@ -137,11 +139,11 @@ class FigmaDesignChecker {
     }
     
     if (this.isSelectingElement) {
-      this.elements.selectElement.textContent = 'Selecting... (click element in app)';
-      this.elements.selectionHelp.style.display = 'block';
+      this.elements.selectionHelp.style.display = 'flex';
     }
     
     this.updateButtonStates();
+    this.updateHeaderSubtitle();
   }
 
   async checkPendingElementSelection() {
@@ -151,10 +153,9 @@ class FigmaDesignChecker {
       if (result.elementSelectionCancelled) {
         await chrome.storage.local.remove('elementSelectionCancelled');
         this.isSelectingElement = false;
-        this.elements.selectElement.textContent = 'Select App Element';
         this.elements.selectElement.disabled = false;
         this.elements.selectionHelp.style.display = 'none';
-        this.updateCaptureStatus('app', 'Cancelled');
+        this.updateCardStatus('app', 'Cancelled', false);
         this.updateButtonStates();
         await this.saveState();
         return;
@@ -177,7 +178,7 @@ class FigmaDesignChecker {
       const tabs = await chrome.tabs.query({});
       
       this.elements.figmaTab.innerHTML = '<option value="">Select Figma tab...</option>';
-      this.elements.appTab.innerHTML = '<option value="">Select your app tab...</option>';
+      this.elements.appTab.innerHTML = '<option value="">Select app tab...</option>';
 
       const figmaTabs = [];
       const appTabs = [];
@@ -187,7 +188,7 @@ class FigmaDesignChecker {
 
         const option = document.createElement('option');
         option.value = tab.id;
-        option.textContent = this.truncateText(tab.title || tab.url, 50);
+        option.textContent = this.truncateText(tab.title || tab.url, 40);
 
         if (tab.url.includes('figma.com')) {
           figmaTabs.push({ tab, option: option.cloneNode(true) });
@@ -220,36 +221,33 @@ class FigmaDesignChecker {
         }
       }
 
-      if (figmaTabs.length === 0) {
-        this.setStatus('figma', 'No Figma tabs found', 'warning');
-      } else if (this.figmaTabId) {
-        this.setStatus('figma', 'Tab selected', 'success');
-      }
-
-      if (appTabs.length === 0) {
-        this.setStatus('app', 'No app tabs found', 'warning');
-      } else if (this.appTabId) {
-        this.setStatus('app', 'Tab selected', 'success');
-      }
-
       this.updateButtonStates();
+      this.updateHeaderSubtitle();
 
     } catch (error) {
       console.error('Error loading tabs:', error);
-      this.showToast('Error loading tabs: ' + error.message, 'error');
+      this.showToast('Error loading tabs', 'error');
     }
+  }
+
+  updateHeaderSubtitle() {
+    const subtitle = document.querySelector('.header__subtitle');
+    const readyCount = (this.figmaSpecs ? 1 : 0) + (this.appStyles ? 1 : 0);
+    const status = readyCount === 2 ? 'Ready to compare' : `${readyCount}/2 captured`;
+    subtitle.textContent = `2 sources • ${status}`;
   }
 
   async onFigmaTabChange() {
     this.figmaTabId = parseInt(this.elements.figmaTab.value) || null;
     this.figmaSpecs = null;
-    this.updateCaptureStatus('figma', 'Not captured');
+    this.updateCardStatus('figma', 'Not Ready', false);
     this.updateButtonStates();
+    this.updateHeaderSubtitle();
     
     if (this.figmaTabId) {
-      this.setStatus('figma', 'Tab selected', 'success');
+      this.setPathStatus('figma', 'Tab selected');
     } else {
-      this.setStatus('figma', '', '');
+      this.setPathStatus('figma', 'No tab selected');
     }
     
     await this.saveState();
@@ -259,13 +257,14 @@ class FigmaDesignChecker {
     this.appTabId = parseInt(this.elements.appTab.value) || null;
     this.appStyles = null;
     this.elementInfo = null;
-    this.updateCaptureStatus('app', 'Not captured');
+    this.updateCardStatus('app', 'Not Ready', false);
     this.updateButtonStates();
+    this.updateHeaderSubtitle();
     
     if (this.appTabId) {
-      this.setStatus('app', 'Tab selected', 'success');
+      this.setPathStatus('app', 'Tab selected');
     } else {
-      this.setStatus('app', '', '');
+      this.setPathStatus('app', 'No tab selected');
     }
     
     await this.saveState();
@@ -277,14 +276,33 @@ class FigmaDesignChecker {
     this.elements.compare.disabled = !this.figmaSpecs || !this.appStyles;
   }
 
+  updateCardStatus(type, text, isRunning) {
+    const badge = type === 'figma' ? this.elements.figmaBadge : this.elements.appBadge;
+    const card = type === 'figma' ? this.elements.figmaCard : this.elements.appCard;
+    
+    badge.className = 'source-card__status' + (isRunning ? ' running' : '');
+    badge.querySelector('.status-text').textContent = text;
+    
+    if (isRunning) {
+      card.classList.add('captured');
+    } else {
+      card.classList.remove('captured');
+    }
+  }
+
+  setPathStatus(type, text) {
+    const element = type === 'figma' ? this.elements.figmaStatus : this.elements.appStatus;
+    element.innerHTML = `<span class="material-symbols-rounded">link</span><span>${text}</span>`;
+  }
+
   async captureFigmaSpecs() {
     if (!this.figmaTabId) {
-      this.showToast('Please select a Figma tab first', 'error');
+      this.showToast('Select a Figma tab first', 'error');
       return;
     }
 
     this.elements.captureFigma.disabled = true;
-    this.updateCaptureStatus('figma', 'Capturing...');
+    this.updateCardStatus('figma', 'Capturing...', false);
     
     await this.saveState();
 
@@ -309,42 +327,39 @@ class FigmaDesignChecker {
         
         if (result.success) {
           this.figmaSpecs = result.specs;
-          this.updateCaptureStatus('figma', 'Captured!', true);
-          this.showToast('Figma specs captured successfully', 'success');
-          
-          if (result.warning) {
-            console.warn('Figma extraction warning:', result.warning);
-          }
+          this.updateCardStatus('figma', 'Captured', true);
+          this.setPathStatus('figma', 'Specs captured successfully');
+          this.showToast('Figma specs captured', 'success');
         } else {
-          this.updateCaptureStatus('figma', 'Failed', false);
-          this.showToast(result.error || 'Failed to capture Figma specs', 'error');
+          this.updateCardStatus('figma', 'Failed', false);
+          this.showToast(result.error || 'Capture failed', 'error');
         }
       } else {
-        throw new Error('No response from Figma extractor');
+        throw new Error('No response from extractor');
       }
 
     } catch (error) {
       console.error('Error capturing Figma specs:', error);
-      this.updateCaptureStatus('figma', 'Error', false);
-      this.showToast('Error: ' + error.message, 'error');
+      this.updateCardStatus('figma', 'Error', false);
+      this.showToast('Capture failed', 'error');
     } finally {
       this.elements.captureFigma.disabled = false;
       this.updateButtonStates();
+      this.updateHeaderSubtitle();
       await this.saveState();
     }
   }
 
   async startElementSelection() {
     if (!this.appTabId) {
-      this.showToast('Please select an app tab first', 'error');
+      this.showToast('Select an app tab first', 'error');
       return;
     }
 
     this.isSelectingElement = true;
     this.elements.selectElement.disabled = true;
-    this.elements.selectElement.textContent = 'Selecting... (click element in app)';
-    this.elements.selectionHelp.style.display = 'block';
-    this.updateCaptureStatus('app', 'Click an element in your app...');
+    this.elements.selectionHelp.style.display = 'flex';
+    this.updateCardStatus('app', 'Selecting...', false);
 
     await this.saveState();
 
@@ -356,11 +371,11 @@ class FigmaDesignChecker {
 
       await chrome.tabs.update(this.appTabId, { active: true });
       
-      this.showToast('Click on an element in your app tab', 'success');
+      this.showToast('Click an element in your app', 'success');
 
     } catch (error) {
       console.error('Error starting element selection:', error);
-      this.showToast('Error: ' + error.message, 'error');
+      this.showToast('Selection failed', 'error');
       this.onElementSelectionCancelled();
     }
   }
@@ -373,7 +388,6 @@ class FigmaDesignChecker {
   }
 
   async processSelectedElement(elementData) {
-    this.elements.selectElement.textContent = 'Select App Element';
     this.elements.selectionHelp.style.display = 'none';
     this.elementInfo = elementData;
 
@@ -399,30 +413,31 @@ class FigmaDesignChecker {
         if (result.success) {
           this.appStyles = result.styles;
           this.elementInfo = result.styles.element;
-          this.updateCaptureStatus('app', 'Captured!', true);
-          this.showToast('App styles captured successfully', 'success');
+          this.updateCardStatus('app', 'Captured', true);
+          this.setPathStatus('app', `<${this.elementInfo.tagName}> element captured`);
+          this.showToast('Element captured', 'success');
         } else {
-          this.updateCaptureStatus('app', 'Failed', false);
-          this.showToast(result.error || 'Failed to capture app styles', 'error');
+          this.updateCardStatus('app', 'Failed', false);
+          this.showToast(result.error || 'Capture failed', 'error');
         }
       }
 
     } catch (error) {
       console.error('Error extracting app styles:', error);
-      this.updateCaptureStatus('app', 'Error', false);
-      this.showToast('Error: ' + error.message, 'error');
+      this.updateCardStatus('app', 'Error', false);
+      this.showToast('Capture failed', 'error');
     } finally {
       this.updateButtonStates();
+      this.updateHeaderSubtitle();
       await this.saveState();
     }
   }
 
   async onElementSelectionCancelled() {
     this.isSelectingElement = false;
-    this.elements.selectElement.textContent = 'Select App Element';
     this.elements.selectElement.disabled = false;
     this.elements.selectionHelp.style.display = 'none';
-    this.updateCaptureStatus('app', 'Cancelled');
+    this.updateCardStatus('app', 'Cancelled', false);
     this.updateButtonStates();
     await this.saveState();
   }
@@ -450,7 +465,7 @@ class FigmaDesignChecker {
 
   async runComparison() {
     if (!this.figmaSpecs || !this.appStyles) {
-      this.showToast('Please capture both Figma specs and app styles first', 'error');
+      this.showToast('Capture both sources first', 'error');
       return;
     }
 
@@ -463,7 +478,7 @@ class FigmaDesignChecker {
 
     } catch (error) {
       console.error('Error running comparison:', error);
-      this.showToast('Error: ' + error.message, 'error');
+      this.showToast('Comparison failed', 'error');
     }
   }
 
@@ -473,7 +488,7 @@ class FigmaDesignChecker {
       const appInput = this.elements.manualApp.value.trim();
 
       if (!figmaInput || !appInput) {
-        this.showToast('Please enter both Figma specs and app styles', 'error');
+        this.showToast('Enter both values', 'error');
         return;
       }
 
@@ -483,11 +498,11 @@ class FigmaDesignChecker {
       const comparisonResult = StyleComparator.compare(figmaSpecs, appStyles);
       this.lastReport = ReportGenerator.generate(comparisonResult, { tagName: 'manual-input' });
       this.displayResults(comparisonResult);
-      this.showToast('Manual comparison complete', 'success');
+      this.showToast('Comparison complete', 'success');
 
     } catch (error) {
       console.error('Error in manual comparison:', error);
-      this.showToast('Error parsing input: ' + error.message, 'error');
+      this.showToast('Invalid JSON input', 'error');
     }
   }
 
@@ -523,27 +538,27 @@ class FigmaDesignChecker {
     const { discrepancies, summary } = comparisonResult;
     
     if (discrepancies.length === 0) {
-      this.elements.summary.className = 'summary success';
-      this.elements.summary.textContent = '✓ ' + summary;
+      this.elements.summary.className = 'results-summary success';
+      this.elements.summary.innerHTML = `<span class="material-symbols-rounded">check_circle</span>${summary}`;
       this.elements.discrepancies.innerHTML = '';
     } else {
-      this.elements.summary.className = 'summary warning';
-      this.elements.summary.textContent = '⚠ ' + summary;
+      this.elements.summary.className = 'results-summary warning';
+      this.elements.summary.innerHTML = `<span class="material-symbols-rounded">warning</span>${summary}`;
       
       this.elements.discrepancies.innerHTML = discrepancies.map(d => `
-        <div class="discrepancy-item">
-          <div class="discrepancy-header">
-            <span class="discrepancy-property">${d.property}</span>
-            <span class="severity-badge ${d.severity}">${d.severity}</span>
+        <div class="discrepancy-item ${d.severity}">
+          <div class="discrepancy-item__header">
+            <span class="discrepancy-item__property">${d.property}</span>
+            <span class="severity-chip ${d.severity}">${d.severity}</span>
           </div>
-          <div class="discrepancy-values">
-            <div class="value-item">
-              <div class="value-label">Expected (Figma)</div>
-              <div class="value-content">${this.escapeHtml(d.expected)}</div>
+          <div class="discrepancy-item__values">
+            <div class="value-block">
+              <div class="value-block__label">Expected</div>
+              <div class="value-block__value">${this.escapeHtml(d.expected)}</div>
             </div>
-            <div class="value-item">
-              <div class="value-label">Actual (App)</div>
-              <div class="value-content">${this.escapeHtml(d.actual)}</div>
+            <div class="value-block">
+              <div class="value-block__label">Actual</div>
+              <div class="value-block__value">${this.escapeHtml(d.actual)}</div>
             </div>
           </div>
         </div>
@@ -555,13 +570,13 @@ class FigmaDesignChecker {
 
   async copyReport() {
     if (!this.lastReport) {
-      this.showToast('No report to copy. Run a comparison first.', 'error');
+      this.showToast('No report to copy', 'error');
       return;
     }
 
     try {
       await navigator.clipboard.writeText(this.lastReport);
-      this.showToast('Report copied to clipboard!', 'success');
+      this.showToast('Copied to clipboard', 'success');
     } catch (error) {
       console.error('Error copying to clipboard:', error);
       
@@ -571,7 +586,7 @@ class FigmaDesignChecker {
       textarea.select();
       document.execCommand('copy');
       document.body.removeChild(textarea);
-      this.showToast('Report copied to clipboard!', 'success');
+      this.showToast('Copied to clipboard', 'success');
     }
   }
 
@@ -583,42 +598,32 @@ class FigmaDesignChecker {
     this.figmaSpecs = null;
     this.appStyles = null;
     this.elementInfo = null;
-    this.updateCaptureStatus('figma', 'Not captured');
-    this.updateCaptureStatus('app', 'Not captured');
+    this.updateCardStatus('figma', 'Not Ready', false);
+    this.updateCardStatus('app', 'Not Ready', false);
+    this.setPathStatus('figma', 'No tab selected');
+    this.setPathStatus('app', 'No tab selected');
     this.updateButtonStates();
+    this.updateHeaderSubtitle();
     await this.saveState();
-  }
-
-  updateCaptureStatus(type, text, success = null) {
-    const element = type === 'figma' 
-      ? this.elements.figmaCaptureStatus 
-      : this.elements.appCaptureStatus;
-    
-    element.textContent = text;
-    element.className = 'capture-status';
-    
-    if (success === true) {
-      element.classList.add('captured');
-    } else if (success === false) {
-      element.classList.add('error');
-    }
-  }
-
-  setStatus(type, text, statusClass) {
-    const element = type === 'figma' 
-      ? this.elements.figmaStatus 
-      : this.elements.appStatus;
-    
-    element.textContent = text;
-    element.className = 'status ' + (statusClass || '');
+    this.showToast('Results cleared', 'success');
   }
 
   showToast(message, type = '') {
-    this.elements.toast.textContent = message;
-    this.elements.toast.className = 'toast show ' + type;
+    const toast = this.elements.toast;
+    const iconMap = {
+      success: 'check_circle',
+      error: 'error',
+      '': 'info'
+    };
+    
+    toast.innerHTML = `
+      <span class="material-symbols-rounded toast__icon">${iconMap[type] || 'info'}</span>
+      <span class="toast__text">${message}</span>
+    `;
+    toast.className = 'toast show ' + type;
     
     setTimeout(() => {
-      this.elements.toast.className = 'toast';
+      toast.className = 'toast';
     }, 3000);
   }
 

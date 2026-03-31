@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Figma Design Checker",
-  "version": "1.0.0",
-  "description": "Compare Figma designs with your app implementation and generate Cursor-friendly fix reports",
+  "version": "2.0.0",
+  "description": "Compare Figma designs with your app implementation using AI-powered analysis and generate PDF reports",
   "permissions": [
     "activeTab",
     "tabs",
     "scripting",
-    "storage"
+    "storage",
+    "downloads"
   ],
   "host_permissions": [
     "https://*.figma.com/*",

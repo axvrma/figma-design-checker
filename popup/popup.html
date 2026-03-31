@@ -21,158 +21,344 @@
         </div>
         <div class="header__text">
           <h1 class="header__title">Design Checker</h1>
-          <p class="header__subtitle">2 sources • Ready</p>
+          <p class="header__subtitle" id="header-subtitle">2 sources • Ready</p>
         </div>
       </div>
       <div class="header__actions">
+        <button id="settings-btn" class="icon-btn" title="Settings">
+          <span class="material-symbols-rounded">settings</span>
+        </button>
         <button id="refresh-tabs" class="icon-btn" title="Refresh tabs">
           <span class="material-symbols-rounded">refresh</span>
         </button>
       </div>
     </header>
 
+    <!-- Mode Toggle -->
+    <div class="mode-toggle">
+      <button class="mode-toggle__btn active" data-mode="single" id="mode-single">
+        <span class="material-symbols-rounded">ads_click</span>
+        <span>Single Element</span>
+      </button>
+      <button class="mode-toggle__btn" data-mode="fullpage" id="mode-fullpage">
+        <span class="material-symbols-rounded">auto_awesome</span>
+        <span>Full Page AI</span>
+      </button>
+    </div>
+
     <!-- Main Content -->
     <main class="main">
-      <!-- Source Cards Grid -->
-      <div class="sources-grid">
-        <!-- Figma Source Card -->
-        <div class="source-card" id="figma-card">
-          <div class="source-card__header">
-            <div class="source-card__drag">
-              <span class="material-symbols-rounded">drag_indicator</span>
+      <!-- Single Element Mode -->
+      <div id="single-mode-content">
+        <!-- Source Cards Grid -->
+        <div class="sources-grid">
+          <!-- Figma Source Card -->
+          <div class="source-card" id="figma-card">
+            <div class="source-card__header">
+              <div class="source-card__drag">
+                <span class="material-symbols-rounded">drag_indicator</span>
+              </div>
+              <span class="source-card__name">Figma Design</span>
+              <div class="source-card__status" id="figma-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">Not Ready</span>
+              </div>
             </div>
-            <span class="source-card__name">Figma Design</span>
-            <div class="source-card__status" id="figma-badge">
-              <span class="status-dot"></span>
-              <span class="status-text">Not Ready</span>
+            
+            <div class="source-card__content">
+              <div class="source-card__select">
+                <select id="figma-tab" class="select-field">
+                  <option value="">Select Figma tab...</option>
+                </select>
+              </div>
+              <p class="source-card__path" id="figma-status">
+                <span class="material-symbols-rounded">link</span>
+                <span>No tab selected</span>
+              </p>
             </div>
-          </div>
-          
-          <div class="source-card__content">
-            <div class="source-card__select">
-              <select id="figma-tab" class="select-field">
-                <option value="">Select Figma tab...</option>
-              </select>
-            </div>
-            <p class="source-card__path" id="figma-status">
-              <span class="material-symbols-rounded">link</span>
-              <span>No tab selected</span>
-            </p>
-          </div>
 
-          <div class="source-card__footer">
-            <button class="expand-btn">
-              <span class="material-symbols-rounded">expand_more</span>
-              <span>Show Details</span>
-            </button>
-            <div class="source-card__actions">
-              <button id="capture-figma" class="action-btn action-btn--capture" disabled>
-                <span class="material-symbols-rounded">photo_camera</span>
+            <div class="source-card__footer">
+              <button class="expand-btn">
+                <span class="material-symbols-rounded">expand_more</span>
+                <span>Show Details</span>
               </button>
+              <div class="source-card__actions">
+                <button id="capture-figma" class="action-btn action-btn--capture" disabled>
+                  <span class="material-symbols-rounded">photo_camera</span>
+                </button>
+              </div>
             </div>
-          </div>
-        </div>
-
-        <!-- App Source Card -->
-        <div class="source-card" id="app-card">
-          <div class="source-card__header">
-            <div class="source-card__drag">
-              <span class="material-symbols-rounded">drag_indicator</span>
-            </div>
-            <span class="source-card__name">App Element</span>
-            <div class="source-card__status" id="app-badge">
-              <span class="status-dot"></span>
-              <span class="status-text">Not Ready</span>
-            </div>
-          </div>
-          
-          <div class="source-card__content">
-            <div class="source-card__select">
-              <select id="app-tab" class="select-field">
-                <option value="">Select app tab...</option>
-              </select>
-            </div>
-            <p class="source-card__path" id="app-status">
-              <span class="material-symbols-rounded">link</span>
-              <span>No tab selected</span>
-            </p>
           </div>
 
-          <div class="source-card__footer">
-            <button class="expand-btn">
-              <span class="material-symbols-rounded">expand_more</span>
-              <span>Show Details</span>
-            </button>
-            <div class="source-card__actions">
-              <button id="select-element" class="action-btn action-btn--select" disabled>
-                <span class="material-symbols-rounded">ads_click</span>
+          <!-- App Source Card -->
+          <div class="source-card" id="app-card">
+            <div class="source-card__header">
+              <div class="source-card__drag">
+                <span class="material-symbols-rounded">drag_indicator</span>
+              </div>
+              <span class="source-card__name">App Element</span>
+              <div class="source-card__status" id="app-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">Not Ready</span>
+              </div>
+            </div>
+            
+            <div class="source-card__content">
+              <div class="source-card__select">
+                <select id="app-tab" class="select-field">
+                  <option value="">Select app tab...</option>
+                </select>
+              </div>
+              <p class="source-card__path" id="app-status">
+                <span class="material-symbols-rounded">link</span>
+                <span>No tab selected</span>
+              </p>
+            </div>
+
+            <div class="source-card__footer">
+              <button class="expand-btn">
+                <span class="material-symbols-rounded">expand_more</span>
+                <span>Show Details</span>
               </button>
+              <div class="source-card__actions">
+                <button id="select-element" class="action-btn action-btn--select" disabled>
+                  <span class="material-symbols-rounded">ads_click</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Selection Help Banner -->
-      <div class="alert-banner" id="selection-help" style="display: none;">
-        <span class="material-symbols-rounded alert-banner__icon">touch_app</span>
-        <div class="alert-banner__content">
-          <strong>Selection Mode</strong>
-          <span>Click an element in your app tab</span>
+        <!-- Selection Help Banner -->
+        <div class="alert-banner" id="selection-help" style="display: none;">
+          <span class="material-symbols-rounded alert-banner__icon">touch_app</span>
+          <div class="alert-banner__content">
+            <strong>Selection Mode</strong>
+            <span>Click an element in your app tab</span>
+          </div>
+          <button id="cancel-selection" class="alert-banner__action">Cancel</button>
         </div>
-        <button id="cancel-selection" class="alert-banner__action">Cancel</button>
-      </div>
 
-      <!-- Compare Section -->
-      <div class="compare-section">
-        <button id="compare" class="compare-btn" disabled>
-          <span class="material-symbols-rounded">compare_arrows</span>
-          <span>Compare Designs</span>
-        </button>
-      </div>
-
-      <!-- Results Section -->
-      <div class="results-section" id="results-section" style="display: none;">
-        <div class="results-header">
-          <span class="material-symbols-rounded">analytics</span>
-          <span class="results-title">Comparison Results</span>
-          <div class="results-actions">
-            <button id="copy-report" class="icon-btn icon-btn--filled" title="Copy report">
-              <span class="material-symbols-rounded">content_copy</span>
-            </button>
-            <button id="clear-results" class="icon-btn" title="Clear results">
-              <span class="material-symbols-rounded">delete</span>
-            </button>
-          </div>
-        </div>
-        
-        <div class="results-summary" id="summary"></div>
-        
-        <div class="results-list" id="discrepancies"></div>
-      </div>
-
-      <!-- Manual Input Section -->
-      <details class="manual-section">
-        <summary class="manual-section__header">
-          <span class="material-symbols-rounded">edit_note</span>
-          <span>Manual Input</span>
-          <span class="material-symbols-rounded manual-section__chevron">expand_more</span>
-        </summary>
-        <div class="manual-section__content">
-          <div class="input-group">
-            <label class="input-label">Figma Specs (JSON)</label>
-            <textarea id="manual-figma" class="textarea-field" rows="2" placeholder='{"padding": "16px", "fontSize": "14px"}'></textarea>
-          </div>
-          <div class="input-group">
-            <label class="input-label">App Styles (JSON)</label>
-            <textarea id="manual-app" class="textarea-field" rows="2" placeholder='{"padding": "12px", "fontSize": "14px"}'></textarea>
-          </div>
-          <button id="manual-compare" class="secondary-btn">
-            <span class="material-symbols-rounded">compare</span>
-            <span>Compare</span>
+        <!-- Compare Section -->
+        <div class="compare-section">
+          <button id="compare" class="compare-btn" disabled>
+            <span class="material-symbols-rounded">compare_arrows</span>
+            <span>Compare Designs</span>
           </button>
         </div>
-      </details>
+
+        <!-- Results Section -->
+        <div class="results-section" id="results-section" style="display: none;">
+          <div class="results-header">
+            <span class="material-symbols-rounded">analytics</span>
+            <span class="results-title">Comparison Results</span>
+            <div class="results-actions">
+              <button id="copy-report" class="icon-btn icon-btn--filled" title="Copy report">
+                <span class="material-symbols-rounded">content_copy</span>
+              </button>
+              <button id="clear-results" class="icon-btn" title="Clear results">
+                <span class="material-symbols-rounded">delete</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="results-summary" id="summary"></div>
+          
+          <div class="results-list" id="discrepancies"></div>
+        </div>
+
+        <!-- Manual Input Section -->
+        <details class="manual-section">
+          <summary class="manual-section__header">
+            <span class="material-symbols-rounded">edit_note</span>
+            <span>Manual Input</span>
+            <span class="material-symbols-rounded manual-section__chevron">expand_more</span>
+          </summary>
+          <div class="manual-section__content">
+            <div class="input-group">
+              <label class="input-label">Figma Specs (JSON)</label>
+              <textarea id="manual-figma" class="textarea-field" rows="2" placeholder='{"padding": "16px", "fontSize": "14px"}'></textarea>
+            </div>
+            <div class="input-group">
+              <label class="input-label">App Styles (JSON)</label>
+              <textarea id="manual-app" class="textarea-field" rows="2" placeholder='{"padding": "12px", "fontSize": "14px"}'></textarea>
+            </div>
+            <button id="manual-compare" class="secondary-btn">
+              <span class="material-symbols-rounded">compare</span>
+              <span>Compare</span>
+            </button>
+          </div>
+        </details>
+      </div>
+
+      <!-- Full Page AI Mode -->
+      <div id="fullpage-mode-content" style="display: none;">
+        <!-- API Key Warning -->
+        <div class="alert-banner alert-banner--info" id="api-key-warning" style="display: none;">
+          <span class="material-symbols-rounded alert-banner__icon">key</span>
+          <div class="alert-banner__content">
+            <strong>API Key Required</strong>
+            <span>Add your Claude API key in settings to use AI comparison</span>
+          </div>
+          <button class="alert-banner__action" id="open-settings-from-warning">Settings</button>
+        </div>
+
+        <!-- Capture Cards -->
+        <div class="sources-grid">
+          <!-- Figma Frame Card -->
+          <div class="source-card" id="figma-frame-card">
+            <div class="source-card__header">
+              <div class="source-card__drag">
+                <span class="material-symbols-rounded">drag_indicator</span>
+              </div>
+              <span class="source-card__name">Figma Frame</span>
+              <div class="source-card__status" id="figma-frame-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">Not Captured</span>
+              </div>
+            </div>
+            
+            <div class="source-card__content">
+              <div class="source-card__select">
+                <select id="figma-tab-fullpage" class="select-field">
+                  <option value="">Select Figma tab...</option>
+                </select>
+              </div>
+              <div class="capture-preview" id="figma-preview">
+                <span class="material-symbols-rounded">image</span>
+                <span>No screenshot</span>
+              </div>
+            </div>
+
+            <div class="source-card__footer">
+              <div class="source-card__actions" style="width: 100%;">
+                <button id="capture-figma-frame" class="action-btn-wide" disabled>
+                  <span class="material-symbols-rounded">screenshot_monitor</span>
+                  <span>Capture Frame</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- App Page Card -->
+          <div class="source-card" id="app-page-card">
+            <div class="source-card__header">
+              <div class="source-card__drag">
+                <span class="material-symbols-rounded">drag_indicator</span>
+              </div>
+              <span class="source-card__name">App Page</span>
+              <div class="source-card__status" id="app-page-badge">
+                <span class="status-dot"></span>
+                <span class="status-text">Not Captured</span>
+              </div>
+            </div>
+            
+            <div class="source-card__content">
+              <div class="source-card__select">
+                <select id="app-tab-fullpage" class="select-field">
+                  <option value="">Select app tab...</option>
+                </select>
+              </div>
+              <div class="capture-preview" id="app-preview">
+                <span class="material-symbols-rounded">image</span>
+                <span>No screenshot</span>
+              </div>
+            </div>
+
+            <div class="source-card__footer">
+              <div class="source-card__actions" style="width: 100%;">
+                <button id="capture-app-page" class="action-btn-wide" disabled>
+                  <span class="material-symbols-rounded">screenshot_monitor</span>
+                  <span>Capture Page</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Compare Section -->
+        <div class="compare-section">
+          <button id="ai-compare" class="compare-btn compare-btn--ai" disabled>
+            <span class="material-symbols-rounded">auto_awesome</span>
+            <span>AI Compare Full Page</span>
+          </button>
+          <p class="compare-hint">Uses Claude AI to analyze and match components</p>
+        </div>
+
+        <!-- Progress Section -->
+        <div class="progress-section" id="progress-section" style="display: none;">
+          <div class="progress-card">
+            <div class="progress-header">
+              <span class="material-symbols-rounded progress-icon spinning">sync</span>
+              <span class="progress-title" id="progress-title">Analyzing...</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-bar__fill" id="progress-fill"></div>
+            </div>
+            <p class="progress-status" id="progress-status">Sending images to Claude AI...</p>
+          </div>
+        </div>
+
+        <!-- AI Results Section -->
+        <div class="results-section" id="ai-results-section" style="display: none;">
+          <div class="results-header">
+            <span class="material-symbols-rounded">auto_awesome</span>
+            <span class="results-title">AI Analysis Results</span>
+            <div class="results-actions">
+              <button id="download-pdf" class="icon-btn icon-btn--filled" title="Download PDF Report">
+                <span class="material-symbols-rounded">picture_as_pdf</span>
+              </button>
+              <button id="clear-ai-results" class="icon-btn" title="Clear results">
+                <span class="material-symbols-rounded">delete</span>
+              </button>
+            </div>
+          </div>
+          
+          <div class="ai-summary" id="ai-summary"></div>
+          
+          <div class="ai-components-list" id="ai-components"></div>
+        </div>
+      </div>
     </main>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settings-modal" style="display: none;">
+      <div class="modal">
+        <div class="modal__header">
+          <span class="material-symbols-rounded">settings</span>
+          <h2 class="modal__title">Settings</h2>
+          <button class="icon-btn modal__close" id="close-settings">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+        <div class="modal__content">
+          <div class="input-group">
+            <label class="input-label">Claude API Key</label>
+            <div class="input-with-action">
+              <input type="password" id="api-key-input" class="text-field" placeholder="sk-ant-api03-...">
+              <button class="icon-btn" id="toggle-api-key-visibility" title="Show/Hide">
+                <span class="material-symbols-rounded">visibility</span>
+              </button>
+            </div>
+            <p class="input-hint">Get your API key from <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a></p>
+          </div>
+          <div class="input-group">
+            <button id="test-api-key" class="secondary-btn">
+              <span class="material-symbols-rounded">check_circle</span>
+              <span>Test Connection</span>
+            </button>
+            <p class="api-test-result" id="api-test-result"></p>
+          </div>
+        </div>
+        <div class="modal__footer">
+          <button id="cancel-settings" class="secondary-btn">Cancel</button>
+          <button id="save-settings" class="primary-btn">
+            <span class="material-symbols-rounded">save</span>
+            <span>Save Settings</span>
+          </button>
+        </div>
+      </div>
+    </div>
 
     <!-- Toast -->
     <div class="toast" id="toast">
@@ -181,8 +367,11 @@
     </div>
   </div>
 
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="../lib/comparator.js"></script>
   <script src="../lib/report-generator.js"></script>
+  <script src="../lib/claude-service.js"></script>
+  <script src="../lib/pdf-generator.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

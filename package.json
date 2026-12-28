@@ -10,8 +10,8 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Abhishek Verma (https://axvrma.com)",
+  "license": "Apache-2.0",
   "devDependencies": {
     "canvas": "^3.2.1"
   }
